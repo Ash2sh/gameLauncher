@@ -1,6 +1,7 @@
 import { UUID } from 'node:crypto';
 import { Tag, TagList } from "../tags";
 
+// Обработчик тегов
 function addTagHandler(tagList: TagList) {
   const addTagInput = document.getElementById(
     "addTagInput"

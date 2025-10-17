@@ -2,6 +2,7 @@ import { UUID } from "node:crypto";
 
 import { Tags } from "src/types";
 
+// Объект тега
 export class Tag {
   readonly id: UUID;
   readonly name: string;
@@ -17,6 +18,7 @@ export class Tag {
   }
 }
 
+// Объект списка тегов
 export class TagList {
   private tags: Tags;
 

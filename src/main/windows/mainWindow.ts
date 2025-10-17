@@ -1,8 +1,7 @@
 import path from "node:path";
 import { BrowserWindow } from "electron";
 
-const width = 1800;
-const height = 1600;
+import { width, height } from "../config/appConfig";
 
 function createMainWindow() {
   const window = new BrowserWindow({

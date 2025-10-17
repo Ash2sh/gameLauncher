@@ -10,26 +10,28 @@ import { Game } from "src/types";
 function ipcGames() {
   let controller: AbortController | null = null;
 
+  // Скачать изображение с интернета или локально
   ipcMain.handle("preview-download", async (_, url: string) => {
-    if (controller) {
-      controller.abort();
-      controller = null;
-    }
+    // if (controller) {
+    //   controller.abort();
+    //   controller = null;
+    // }
 
     if (url) {
       url = url.replace("\\", "/");
       console.log(url);
       const out: PathLike = path.join(userData.images, "temp.png");
-      controller = new AbortController();
+      // controller = new AbortController();
       if (urlRegex.test(url)) {
-        return await axiosDownload(url, out, controller);
+        return await axiosDownload(url, out);
       } else if (fs.existsSync(url)) {
-        return await localDownload(url, out, controller);
+        return await localDownload(url, out);
       }
     }
     throw new Error(`Invalid Link "${url}"`);
   });
 
+  // Переименование временных картинок
   ipcMain.handle("temp-image-rename", async (_, name: string) => {
     if (name) {
       const temp: PathLike = path.join(userData.images, "temp.png");
@@ -42,6 +44,7 @@ function ipcGames() {
     throw new Error(`Invalid name "${name}"`);
   });
 
+  // Получить json с играми
   ipcMain.handle("read-games", async () => {
     const jsonPath: PathLike = path.join(userData.data, "games.json");
     if (!fs.existsSync(jsonPath)) {
@@ -52,6 +55,7 @@ function ipcGames() {
     return data;
   });
 
+  // Запись игр
   ipcMain.handle("write-games", async (_, data: object[]) => {
     const jsonPath: PathLike = path.join(userData.data, "games.json");
     const stringData: string = JSON.stringify(data, null, 2);
@@ -60,10 +64,11 @@ function ipcGames() {
   });
 }
 
+// Скачивание с интернета
 async function axiosDownload(
   url: string,
   outputPath: PathLike,
-  controller: AbortController
+  // controller: AbortController
 ) {
   const response: AxiosResponse = await axios({
     url,
@@ -72,11 +77,11 @@ async function axiosDownload(
   return new Promise<boolean>((resolve, reject) => {
     const writer: WriteStream = fs.createWriteStream(outputPath);
 
-    controller.signal.addEventListener("abort", () => {
-      response.data.destroy();
-      writer.destroy();
-      reject(new Error("Скачивание отменено"));
-    });
+    // controller.signal.addEventListener("abort", () => {
+    //   response.data.destroy();
+    //   writer.destroy();
+    //   reject(new Error("Скачивание отменено"));
+    // });
 
     writer.on("finish", () => resolve(true));
     writer.on("error", (err) => reject(err));
@@ -85,21 +90,22 @@ async function axiosDownload(
   });
 }
 
+// Локальное скачивание
 async function localDownload(
   filePath: string,
   outputPath: PathLike,
-  controller: AbortController
+  // controller: AbortController
 ) {
   console.log(filePath);
   return new Promise<boolean>((resolve, reject) => {
     const reader: ReadStream = fs.createReadStream(filePath);
     const writer: WriteStream = fs.createWriteStream(outputPath);
 
-    controller.signal.addEventListener("abort", () => {
-      reader.destroy();
-      writer.destroy();
-      reject(new Error("Копирование отменено"));
-    });
+    // controller.signal.addEventListener("abort", () => {
+    //   reader.destroy();
+    //   writer.destroy();
+    //   reject(new Error("Копирование отменено"));
+    // });
 
     writer.on("finish", () => resolve(true));
     writer.on("error", (err) => reject(err));

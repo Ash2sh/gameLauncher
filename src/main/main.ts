@@ -9,6 +9,7 @@ if (started) {
   app.quit();
 }
 
+// Регистрация протокола для картинок
 protocol.registerSchemesAsPrivileged([
   {
     scheme: "images",

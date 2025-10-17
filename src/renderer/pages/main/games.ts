@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 
 import { Game } from "src/types";
 
+// Объект игры
 export class GameObject implements Game {
   readonly id: UUID;
   name: string;
@@ -24,6 +25,7 @@ export class GameObject implements Game {
   }
 }
 
+// Объект списка игр
 export class GameList {
   private games: Game[];
   tagList: TagList;

@@ -1,5 +1,6 @@
 import { Checkbox, CheckboxState } from "src/types";
 
+// Фильтр
 function openFilter(filterElement: HTMLElement, menuId: string) {
   const menu: HTMLElement = document.getElementById(menuId);
   const checkboxes: NodeListOf<Checkbox> = document.querySelectorAll(

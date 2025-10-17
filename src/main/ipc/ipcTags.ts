@@ -6,6 +6,7 @@ import { userData } from "../config/appConfig";
 import { Tags } from "src/types";
 
 function ipcTags() {
+  // Получить теги юзера
   ipcMain.handle("read-tags", async () => {
     const jsonPath: PathLike = path.join(userData.data, "tags.json");
     if (!fs.existsSync(jsonPath)) {
@@ -16,6 +17,7 @@ function ipcTags() {
     return data;
   });
 
+  // заменить теги юзера
   ipcMain.handle("write-tags", async (_, data: object[]) => {
     const jsonPath: PathLike = path.join(userData.data, "tags.json");
     const stringData: string = JSON.stringify(data, null, 2);

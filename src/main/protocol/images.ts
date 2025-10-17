@@ -9,7 +9,6 @@ function imagesProtocolHandler() {
   protocol.handle("images", function (req) {
     const { host } = new URL(req.url);
 
-
     if (!imageRegex.test(host)) {
       return new Response("bad", {
         status: 400,
@@ -24,6 +23,7 @@ function imagesProtocolHandler() {
       relativePath &&
       !relativePath.startsWith("..") &&
       !path.isAbsolute(relativePath);
+      
     if (!isSafe) {
       return new Response("bad", {
         status: 400,
