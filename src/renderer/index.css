@@ -1,0 +1,422 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  color: #e7e0ec;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2c3944;
+  border-radius: 27px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #375369;
+}
+
+input,
+button {
+  border-radius: 17px;
+  height: 40px;
+  color: #121212;
+  border: none;
+}
+
+.bodyCover {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 100vh;
+  position: fixed;
+  z-index: 100;
+  backdrop-filter: blur(5px) brightness(50%);
+}
+
+.addGame-container {
+  width: fit-content;
+  background-color: #4a4459e6;
+  border: 2px #0085ff solid;
+  border-radius: 17px;
+}
+
+.addGame-menu {
+  width: 100%;
+  height: 100%;
+  padding: 40px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.addGame-preview {
+  width: 40vw;
+  aspect-ratio: 62/38;
+  background-image: url("game.png");
+  background-position: center center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  border: 2px currentColor solid;
+  border-radius: 17px;
+}
+
+.addGame-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.addGame-form input {
+  padding: 10px;
+  width: 100%;
+}
+
+.form-image,
+.form-game {
+  width: 100%;
+  position: relative;
+}
+
+.fileInputBtn {
+  background: none;
+  position: absolute;
+  right: 2%;
+  filter: brightness(20%);
+  cursor: pointer;
+}
+
+.addGame-submit {
+  background-color: #0085ff;
+  color: currentColor;
+  cursor: pointer;
+}
+
+body {
+  height: 100vh;
+  background-color: #121212;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+header {
+  width: 90.2%;
+}
+
+nav {
+  width: 200px;
+  height: 7vh;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-button {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid currentColor;
+  border-radius: 100px;
+  width: 48px;
+  aspect-ratio: 1/1;
+  object-position: center;
+  transition: 0.2s ease-out;
+}
+
+.nav-button:hover {
+  transform: scale(120%);
+}
+
+.nav-button:active {
+  transform: scale(130%);
+  transition: 0.1s;
+}
+
+.active {
+  background-color: currentColor;
+}
+
+.active svg > path {
+  fill: #0085ff;
+  stroke: #0085ff;
+}
+
+.container {
+  background-color: rgb(46, 46, 46);
+  width: 95%;
+  height: 90vh;
+  border-radius: 17px;
+  overflow-y: scroll;
+}
+
+.filter {
+  width: 95%;
+  margin: 20px auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.searchBox {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 50px;
+  padding: 5px;
+  overflow: hidden;
+  width: 30%;
+  height: 40px;
+}
+
+.searchBox input {
+  border: none;
+  outline: none;
+  flex: 1;
+  padding: 10px;
+  font-size: 16px;
+  color: #121212;
+}
+
+.searchBox button {
+  border: none;
+  background: none;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 18px;
+  transform: scaleX(-1);
+}
+
+#openMenu {
+  padding: 10px;
+  height: 40px;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  transition: 0.2s;
+}
+#openMenu:hover {
+  transform: scale(120%);
+}
+
+.addTag button {
+  cursor: pointer;
+  padding: 5px;
+}
+
+.menu {
+  user-select: none;
+  display: none;
+  flex-direction: column;
+  position: absolute;
+  top: 15%;
+  left: 32%;
+  padding: 20px;
+  border: 2px solid #0085ff;
+  border-radius: 17px;
+  background-color: #4a4459e6;
+  z-index: 10;
+  width: fit-content;
+  max-width: 35%;
+  min-width: 254px;
+  gap: 20px;
+}
+
+.sort {
+  display: flex;
+  gap: 10px;
+}
+
+.sort select {
+  background-color: transparent;
+  border: 1px currentColor solid;
+  border-radius: 17px;
+  width: 50%;
+  padding: 5px;
+}
+
+.sort option {
+  color: #121212;
+}
+
+.checkTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.checkbox-item label {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  background-color: rgb(46, 46, 46);
+  width: fit-content;
+  height: fit-content;
+  padding: 0px 12px;
+  border-radius: 50px;
+}
+
+.checkbox-item input {
+  margin-right: 10px;
+}
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 300px));
+  gap: 20px;
+  margin: auto;
+  width: 95%;
+}
+
+.game {
+  aspect-ratio: 62/38;
+  border-radius: 17px;
+  background-size: contain;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-image: url("game.png");
+}
+
+.game_content {
+  position: relative;
+  display: flex;
+  visibility: hidden;
+  opacity: 0;
+  flex-direction: column;
+  justify-content: space-around;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 17px;
+  user-select: none;
+  transition: opacity 0.2s ease-out;
+}
+
+.game:hover .game_content {
+  backdrop-filter: blur(4px) brightness(50%);
+  visibility: visible;
+  opacity: 1;
+}
+
+.game_content > div {
+  background-color: #4a4459e6;
+  width: 90%;
+  border-radius: 17px;
+}
+
+.game_content-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  height: 70%;
+  padding: 20px;
+  overflow-y: scroll;
+  overflow-x: hidden;
+}
+
+.tag {
+  background-color: rgb(46, 46, 46);
+  width: fit-content;
+  height: fit-content;
+  padding: 5px 12px;
+  border-radius: 17px;
+}
+
+.game_content-rating {
+  opacity: 0.4;
+  height: 5%;
+  position: absolute;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 30px;
+  color: #ccc;
+  transition: 0.5s;
+}
+
+.game_content-rating:hover {
+  opacity: 1;
+  height: 20%;
+}
+
+.star {
+  cursor: pointer;
+}
+
+.star-active {
+  color: gold;
+}
+
+.game_content-play {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 20%;
+}
+
+.play-title {
+  margin-left: 10px;
+  max-width: 70%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.play-button {
+  cursor: pointer;
+  width: 50px;
+  height: 50px;
+  border: none;
+  border-radius: 50px;
+  background-color: #0085ff;
+  font-size: larger;
+  padding-left: 3px;
+  transition: transform 0.2s ease-out;
+}
+
+.play-button:hover {
+  transform: scale(120%);
+}
+
+.play-button:active {
+  transform: scale(130%);
+  transition: 0.1s;
+}
+
+.game_content-settings {
+  cursor: pointer;
+  position: absolute;
+  top: 0;
+  right: 7%;
+  background: none;
+}
+
+.addGame button {
+  cursor: pointer;
+  width: 50px;
+  height: 50px;
+  border: none;
+  border-radius: 50px;
+  background-color: #0085ff;
+  font-size: xx-large;
+  transition: transform 0.2s ease-out;
+  padding: 8px 16px;
+}
+
+.addGame button:hover {
+  transform: scale(120%);
+}
+
+.addGame button:active {
+  transform: scale(130%);
+  transition: 0.1s;
+}
