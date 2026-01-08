@@ -1,6 +1,6 @@
 import { UUID } from "node:crypto";
 
-import { Tags } from "src/types";
+import { Tags } from "types";
 
 // Объект тега
 export class Tag {
@@ -67,7 +67,6 @@ export class TagList {
   }
 
   toHtml(className: string = ".checkTags") {
-    let index = 0
     const tags = Object.entries(this.tags)
       .map((tag) => {
         return `

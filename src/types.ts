@@ -16,6 +16,14 @@ export interface Game {
   rating: number;
 }
 
+export interface GameForm {
+  readonly id: UUID;
+  name: string;
+  path: PathLike;
+  image: PathLike;
+  tags: UUID[];
+}
+
 export interface Tags {
   [key: UUID]: string;
 }
@@ -28,5 +36,20 @@ export interface Checkbox extends HTMLInputElement {
 export interface CheckboxState {
   checked: boolean;
   indeterminate: boolean;
-  text: string;
+  logic: string;
+}
+
+export type SortOrder = "asc" | "desc" | ""
+export type SortMethod = "alphabet" | "date" | "rating" | ""
+
+export interface TagsFilter {
+    tagID: UUID;
+    logic: string;
+  }
+
+export interface Filter {
+  tags: TagsFilter[];
+  query: string;
+  sortOrder: SortOrder;
+  sortMethod: SortMethod;
 }

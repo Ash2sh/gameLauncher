@@ -18,7 +18,7 @@ function ipcHandlers() {
   });
 
   // получить случайный UUID
-  ipcMain.handle("random-uuid", async (_) => {
+  ipcMain.handle("random-uuid", async () => {
     return randomUUID();
   });
 

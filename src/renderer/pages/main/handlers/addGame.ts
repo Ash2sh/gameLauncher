@@ -1,5 +1,6 @@
-import { getRandomValues, UUID } from "node:crypto";
-import { Game, Tags } from "src/types";
+import { PathLike } from "node:fs";
+import { UUID } from "node:crypto";
+import { Checkbox, GameForm } from "types";
 import { GameList, GameObject } from "../games";
 
 // Класс, управляющий окном добавления/редактирования игры (меню)
@@ -17,14 +18,13 @@ class GameMenu {
     "input[name='nameForm']"
   );
 
-  private active: boolean = false;
-
   // Переключает отображение меню (показ/скрытие)
-  switch() {
-    this.active = !this.active;
-    this.menu.style.display = this.active ? "flex" : "none";
+  switchMenu() {
+    this.menu.classList.toggle("active");
     this.imgPreviewClear();
     this.clearInputs();
+    this.clearTags();
+    this.gameInput.setCustomValidity("");
   }
 
   // Очищает значения всех инпутов формы
@@ -43,34 +43,79 @@ class GameMenu {
   imgPreviewTemp() {
     this.imgPreview.style = `background-image: url("images://temp.png?cache=${Math.random()}")`;
   }
+
+  clearTags() {
+    const gameTags = document.querySelectorAll(
+      "#tagsForm input"
+    ) as NodeListOf<Checkbox>;
+    gameTags.forEach((tag) => (tag.checked = false));
+  }
 }
 
 const gameMenu = new GameMenu();
 
 // Обработчик кнопок и событий для добавления и редактирования игр
 function addGameHandler(gameList: GameList) {
-  const addGameButton: HTMLDivElement = document.querySelector(".addGame");
-  addGameButton.addEventListener("click", async () => {
-    gameMenu.switch();
+  initStaticListeners(gameList);
+
+  const gamesContainer = document.querySelector(".games");
+  if (gamesContainer) {
+    gamesContainer.addEventListener("click", async (e) => {
+      const target = e.target as HTMLElement;
+
+      const settingsBtn = target.closest(".game_content-settings");
+      const launchBtn = target.closest(".play-button");
+      const gameCard = target.closest(".game");
+      const gameId = gameCard?.getAttribute("data-id") as UUID;
+      if (settingsBtn) {
+        if (gameId) {
+          gameMenu.switchMenu();
+          formHandler(gameList, gameId);
+        }
+      } else if (launchBtn) {
+        const game = gameList.getById(gameId);
+
+        if (game && game.path) {
+          try {
+            await window.electronApi.launchGame(game.path as string);
+            launchBtn.classList.add("loading");
+            setTimeout(() => launchBtn.classList.remove("loading"), 10000);
+          } catch (error) {
+            console.error("Ошибка при запуске игры:", error);
+            alert("Не удалось запустить игру. Проверьте путь к файлу.");
+          }
+        }
+      }
+    });
+  }
+  document.querySelector(".addGame").addEventListener("click", () => {
+    gameMenu.switchMenu();
     formHandler(gameList);
   });
-  gameMenu.menu.addEventListener("click", async (e) => {
+  gameMenu.menu.addEventListener("click", (e) => {
     const target = e.target as HTMLDivElement;
     if (target === gameMenu.menu) {
-      gameMenu.switch();
+      gameMenu.switchMenu();
     }
   });
+}
 
-  const settingsButtons = document.querySelectorAll(".game_content-settings");
-  settingsButtons.forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      const gameId = btn.parentElement.parentElement.getAttribute(
-        "data-id"
-      ) as UUID;
-      gameMenu.switch();
-      formHandler(gameList, gameId);
-    });
-  });
+/**
+ * Основная функция обработки формы добавления или редактирования игры.
+ * Инициализирует поля, обработчики и слушатели событий.
+ * @param {GameList} gameList - список игр
+ * @param {UUID | null} create - ID игры, если редактируется
+ */
+function formHandler(gameList: GameList, create: UUID | null = null) {
+  gameMenu.form.removeAttribute("data-editing-id");
+
+  if (create) {
+    gameMenu.form.setAttribute("data-editing-id", create);
+    initFormInputs(gameList, create);
+    if (gameMenu.imgInput.value) {
+      gameMenu.imgPreviewTemp();
+    }
+  }
 }
 
 // Настраивает кнопку выбора файла игры (.exe или аналог)
@@ -132,14 +177,14 @@ function initFormInputs(gameList: GameList, create: UUID | null) {
   gameMenu.nameInput.value = game.name;
   gameMenu.gameInput.value = game.path as string;
   gameMenu.imgInput.value = game.image as string;
-  const tags: UUID[] = game.tags
+  const tags: UUID[] = game.tags;
   const gameTags = document.querySelectorAll(
     "#tagsForm input"
   ) as NodeListOf<HTMLInputElement>;
   gameTags.forEach((tag) => {
     const id = tag.getAttribute("data-id") as UUID;
     if (tags.includes(id)) {
-      tag.checked = true
+      tag.checked = true;
     }
   });
   return game;
@@ -149,10 +194,11 @@ function initFormInputs(gameList: GameList, create: UUID | null) {
  * Собирает все данные из формы, включая выбранные теги.
  * @returns {{ gameName: string, gamePath: string, imagePath: string, tags: UUID[] }}
  */
-function collectFormData() {
-  const gameName = gameMenu.nameInput.value;
-  const gamePath = gameMenu.gameInput.value;
-  const imagePath = gameMenu.imgInput.value;
+function collectFormData(): GameForm {
+  const id = gameMenu.form.getAttribute("data-editing-id") as UUID;
+  const name: string = gameMenu.nameInput.value;
+  const path: PathLike = gameMenu.gameInput.value;
+  const image: PathLike = gameMenu.imgInput.value;
   const tags: UUID[] = [];
 
   const gameTags = document.querySelectorAll(
@@ -162,62 +208,44 @@ function collectFormData() {
     const id = tag.getAttribute("data-id") as UUID;
     tags.push(id);
   });
-
-  return { gameName, gamePath, imagePath, tags };
+  return { id, name, path, image, tags };
 }
 
 /**
  * Обновляет существующую игру новыми данными.
  * @param {GameObject} game - редактируемая игра
- * @param {object} data - новые данные из формы
+ * @param {GameForm} gameForm - новые данные из формы
  * @param {GameList} gameList - список игр
  */
 async function updateExistingGame(
   game: GameObject,
-  data: any,
+  gameForm: GameForm,
   gameList: GameList
 ) {
-  game.name = data.gameName;
-  game.path = data.gamePath;
-  game.image = data.imagePath;
-  game.tags = data.tags;
+  game.name = gameForm.name;
+  game.path = gameForm.path;
+  game.image = gameForm.image;
+  game.tags = gameForm.tags;
   gameList.update(game);
 }
 
 /**
  * Создаёт новую игру на основе введённых данных.
- * @param {object} data - данные формы
+ * @param {GameForm} gameForm - данные формы
  * @param {GameList} gameList - список игр
  * @returns {Promise<GameObject>} - созданный объект игры
  */
-async function createNewGame(data: any, gameList: GameList) {
+async function createNewGame(gameForm: GameForm, gameList: GameList) {
   const game = await GameObject.create();
-  game.name = data.gameName;
-  game.path = data.gamePath;
-  game.image = data.imagePath;
-  if (data.imagePath) {
+  game.name = gameForm.name;
+  game.path = gameForm.path;
+  game.image = gameForm.image;
+  if (gameForm.image) {
     await window.electronApi.tempImageRename(game.id);
   }
-  game.tags = data.tags;
+  game.tags = gameForm.tags;
   gameList.add(game);
   return game;
-}
-
-/**
- * Перепривязывает обработчики кнопок настроек после обновления списка игр.
- * @param {GameList} gameList - список игр
- */
-function rebindSettingsButtons(gameList: GameList) {
-  const settingsButtons = document.querySelectorAll(".game_content-settings");
-  settingsButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const gameId = btn.parentElement.parentElement.getAttribute(
-        "data-id"
-      ) as UUID;
-      gameMenu.switch();
-      formHandler(gameList, gameId);
-    });
-  });
 }
 
 /**
@@ -234,12 +262,13 @@ async function handleSubmit(
   game?: GameObject
 ) {
   e.preventDefault();
-  const data = collectFormData();
+
+  const gameData = collectFormData();
 
   try {
     let exists = true;
-    if (!create) {
-      exists = await window.electronApi.checkFileExists(data.gamePath);
+    if (gameData.path) {
+      exists = await window.electronApi.checkFileExists(gameData.path);
     }
 
     if (!exists) {
@@ -249,36 +278,34 @@ async function handleSubmit(
     }
 
     if (create && game) {
-      await updateExistingGame(game, data, gameList);
+      await updateExistingGame(game, gameData, gameList);
     } else {
-      await createNewGame(data, gameList);
+      await createNewGame(gameData, gameList);
     }
 
     await gameList.save();
-    gameMenu.switch();
+    gameMenu.switchMenu();
     gameList.toHtml();
-    rebindSettingsButtons(gameList);
   } catch (error) {
     console.error(error);
   }
 }
 
-/**
- * Основная функция обработки формы добавления или редактирования игры.
- * Инициализирует поля, обработчики и слушатели событий.
- * @param {GameList} gameList - список игр
- * @param {UUID | null} create - ID игры, если редактируется
- */
-function formHandler(gameList: GameList, create: UUID | null = null) {
-  const game = initFormInputs(gameList, create);
-
+function initStaticListeners(gameList: GameList) {
   previewHandler();
   gameFileButton();
   imageFileButton();
 
-  gameMenu.form.addEventListener("submit", (e) =>
-    handleSubmit(e, gameList, create, game)
-  );
+  gameMenu.form.addEventListener("submit", async (e: SubmitEvent) => {
+    e.preventDefault();
+
+    const currentId = gameMenu.form.getAttribute(
+      "data-editing-id"
+    ) as UUID | null;
+    const game = currentId ? gameList.getById(currentId) : null;
+
+    await handleSubmit(e, gameList, currentId, game);
+  });
 }
 
 export default addGameHandler;

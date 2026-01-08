@@ -2,7 +2,7 @@ import { app } from "electron";
 import fs from "node:fs";
 import path from "node:path";
 
-import { UserDataPath } from "src/types";
+import { UserDataPath } from "types";
 
 export const width = 1800;
 export const height = 1600;

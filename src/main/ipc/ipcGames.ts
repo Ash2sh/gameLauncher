@@ -1,27 +1,20 @@
 import axios, { AxiosResponse } from "axios";
-import { ipcMain } from "electron";
+import { ipcMain, shell } from "electron";
 import fs, { PathLike, ReadStream, WriteStream, promises } from "node:fs";
 import path from "node:path";
 
 import { userData } from "../config/appConfig";
 import { urlRegex } from "../config/regexPattern";
-import { Game } from "src/types";
+import { Game } from "types";
 
 function ipcGames() {
-  let controller: AbortController | null = null;
 
   // Скачать изображение с интернета или локально
   ipcMain.handle("preview-download", async (_, url: string) => {
-    // if (controller) {
-    //   controller.abort();
-    //   controller = null;
-    // }
-
     if (url) {
       url = url.replace("\\", "/");
       console.log(url);
       const out: PathLike = path.join(userData.images, "temp.png");
-      // controller = new AbortController();
       if (urlRegex.test(url)) {
         return await axiosDownload(url, out);
       } else if (fs.existsSync(url)) {
@@ -62,13 +55,18 @@ function ipcGames() {
     await promises.writeFile(jsonPath, stringData, "utf8");
     return true;
   });
+
+  ipcMain.handle("launch-game", async (_, filePath: string) => {
+    const error = await shell.openPath(filePath);
+    if (error) throw new Error(error);
+    return true;
+  });
 }
 
 // Скачивание с интернета
 async function axiosDownload(
   url: string,
-  outputPath: PathLike,
-  // controller: AbortController
+  outputPath: PathLike
 ) {
   const response: AxiosResponse = await axios({
     url,
@@ -76,12 +74,6 @@ async function axiosDownload(
   });
   return new Promise<boolean>((resolve, reject) => {
     const writer: WriteStream = fs.createWriteStream(outputPath);
-
-    // controller.signal.addEventListener("abort", () => {
-    //   response.data.destroy();
-    //   writer.destroy();
-    //   reject(new Error("Скачивание отменено"));
-    // });
 
     writer.on("finish", () => resolve(true));
     writer.on("error", (err) => reject(err));
@@ -93,19 +85,12 @@ async function axiosDownload(
 // Локальное скачивание
 async function localDownload(
   filePath: string,
-  outputPath: PathLike,
-  // controller: AbortController
+  outputPath: PathLike
 ) {
   console.log(filePath);
   return new Promise<boolean>((resolve, reject) => {
     const reader: ReadStream = fs.createReadStream(filePath);
     const writer: WriteStream = fs.createWriteStream(outputPath);
-
-    // controller.signal.addEventListener("abort", () => {
-    //   reader.destroy();
-    //   writer.destroy();
-    //   reject(new Error("Копирование отменено"));
-    // });
 
     writer.on("finish", () => resolve(true));
     writer.on("error", (err) => reject(err));

@@ -2,7 +2,7 @@ import { contextBridge, ipcRenderer } from "electron";
 import { UUID } from "node:crypto";
 import { PathLike } from "node:fs";
 
-import { Game, Tags } from "src/types";
+import { Game, Tags } from "types";
 
 contextBridge.exposeInMainWorld("electronApi", {
   checkFileExists: (filePath: string): Promise<boolean> =>
@@ -20,4 +20,6 @@ contextBridge.exposeInMainWorld("electronApi", {
   readTags: (): Promise<Tags> => ipcRenderer.invoke("read-tags"),
   writeTags: (data: Tags): Promise<boolean> =>
     ipcRenderer.invoke("write-tags", data),
+  launchGame: (filePath: string): Promise<boolean> =>
+    ipcRenderer.invoke("launch-game", filePath),
 });

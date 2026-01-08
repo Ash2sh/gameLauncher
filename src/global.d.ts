@@ -1,6 +1,6 @@
 import { UUID } from "node:crypto";
 
-import { Game } from "./types";
+import { Game } from "types";
 import { PathLike } from "node:fs";
 
 export {};
@@ -8,7 +8,7 @@ export {};
 declare global {
   interface Window {
     electronApi: {
-      checkFileExists: (filePath: string) => Promise<boolean>;
+      checkFileExists: (filePath: PathLike) => Promise<boolean>;
       openFileDialog: () => Promise<PathLike | undefined>;
       previewDownload: (url: string) => Promise<boolean>;
       tempImageRename: (name: string) => Promise<boolean>;
@@ -17,6 +17,7 @@ declare global {
       writeGames: (data: Game[]) => Promise<boolean>;
       readTags: () => Promise<Tags>;
       writeTags: (data: Tags) => Promise<Tags>;
+      launchGame: (filePath: string) => Promise<boolean>;
     };
   }
 }

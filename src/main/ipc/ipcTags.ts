@@ -3,7 +3,7 @@ import fs, { PathLike, promises } from "node:fs";
 import path from "node:path";
 
 import { userData } from "../config/appConfig";
-import { Tags } from "src/types";
+import { Tags } from "types";
 
 function ipcTags() {
   // Получить теги юзера
